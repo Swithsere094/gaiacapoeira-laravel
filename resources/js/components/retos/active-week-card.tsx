@@ -6,7 +6,7 @@ import { WeekDots } from '@/components/retos/week-dots';
 import { WeekMedalBar } from '@/components/retos/week-medal-bar';
 import { Button } from '@/components/ui/button';
 import {
-    CATEGORY_LABELS,
+    categoryLabel,
     TREE_LABELS,
     WEEK_DAYS,
     formatMinutes,
@@ -20,7 +20,7 @@ export function retoContext(reto: SemanaActiva['reto']): string {
         return `${TREE_LABELS[reto.habilidad.tree]} · ${reto.habilidad.name}`;
     }
 
-    return CATEGORY_LABELS[reto.category ?? ''] ?? 'Entrenar';
+    return categoryLabel(reto.category);
 }
 
 /** Un reto en curso: días de la semana, cómo va y el botón de entrenar. */
@@ -48,7 +48,9 @@ export function ActiveWeekCard({
                     </h3>
                     <p className="text-sm text-muted-foreground">
                         Día {Math.min(semana.day, WEEK_DAYS)} de {WEEK_DAYS} ·{' '}
-                        {formatMinutes(semana.reto.minutes)} por día
+                        {semana.sesion_hoy
+                            ? `Hoy: ${semana.sesion_hoy.title} (${formatMinutes(semana.sesion_hoy.minutes)})`
+                            : `${formatMinutes(semana.reto.minutes)} por día`}
                     </p>
                 </div>
                 {semana.medal_so_far && (

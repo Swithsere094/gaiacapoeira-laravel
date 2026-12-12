@@ -25,6 +25,7 @@ final class RetosView
             'id' => $reto->id,
             'kind' => $reto->kind,
             'category' => $reto->category,
+            'icon' => $reto->icon,
             'title' => $reto->title,
             'description' => $reto->description,
             'minutes' => (int) round($reto->totalSeconds() / 60),
@@ -58,6 +59,8 @@ final class RetosView
             'days_done' => $days,
             'trained_today' => in_array($today->toDateString(), $days, true),
             'medal_so_far' => RetoSemana::medalForDays(count($days)),
+            // En Entrenar, qué sesión toca hoy (solo esa: el pool no viaja).
+            'sesion_hoy' => self::sesionHoy($semana, $today),
         ];
     }
 
@@ -74,6 +77,18 @@ final class RetosView
             'days' => $days,
             'medal' => RetoSemana::medalForDays($days),
         ];
+    }
+
+    /** @return array{title: string, minutes: int}|null */
+    private static function sesionHoy(RetoSemana $semana, CarbonImmutable $today): ?array
+    {
+        if ($semana->reto->kind !== Reto::SUELTO) {
+            return null;
+        }
+
+        $sesion = SesionDelDia::para($semana->user_id, $semana->reto, $today);
+
+        return $sesion ? ['title' => $sesion->title, 'minutes' => (int) round($sesion->totalSeconds() / 60)] : null;
     }
 
     /** @return list<string> fechas Y-m-d con entrenamiento completado, ordenadas */

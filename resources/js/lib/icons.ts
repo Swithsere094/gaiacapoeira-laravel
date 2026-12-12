@@ -13,6 +13,7 @@ import {
     ArrowDownToLine,
     AudioLines,
     Bell,
+    BicepsFlexed,
     BookOpen,
     Brush,
     Compass,
@@ -21,8 +22,8 @@ import {
     Drill,
     Drum,
     Dumbbell,
-    Ear,
     Feather,
+    Flame,
     Footprints,
     Hand,
     HeartPulse,
@@ -32,6 +33,7 @@ import {
     Mic,
     MicVocal,
     Moon,
+    Mountain,
     MoveHorizontal,
     Music2,
     Music3,
@@ -47,17 +49,20 @@ import {
     ShieldHalf,
     Shuffle,
     Target,
+    Timer,
     Tornado,
     Users,
-    Waves,
+    Wind,
     Zap,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export const SKILL_ICONS: Record<string, LucideIcon> = {
     'arrow-down-to-line': ArrowDownToLine,
+    activity: Activity,
     'audio-lines': AudioLines,
     bell: Bell,
+    'biceps-flexed': BicepsFlexed,
     'book-open': BookOpen,
     brush: Brush,
     compass: Compass,
@@ -65,15 +70,19 @@ export const SKILL_ICONS: Record<string, LucideIcon> = {
     'disc-3': Disc3,
     drill: Drill,
     drum: Drum,
+    dumbbell: Dumbbell,
     feather: Feather,
+    flame: Flame,
     footprints: Footprints,
     hand: Hand,
+    'heart-pulse': HeartPulse,
     'layout-grid': LayoutGrid,
     'list-music': ListMusic,
     megaphone: Megaphone,
     mic: Mic,
     'mic-vocal': MicVocal,
     moon: Moon,
+    mountain: Mountain,
     'move-horizontal': MoveHorizontal,
     'music-2': Music2,
     'music-3': Music3,
@@ -88,18 +97,21 @@ export const SKILL_ICONS: Record<string, LucideIcon> = {
     shield: Shield,
     'shield-half': ShieldHalf,
     shuffle: Shuffle,
+    timer: Timer,
     tornado: Tornado,
     users: Users,
+    wind: Wind,
     zap: Zap,
 };
 
-/** Íconos de las categorías de retos sueltos (App\Models\Reto::CATEGORIES). */
+/** Íconos de los grupos de Entrenar (App\Models\Reto::CATEGORIES). */
 export const CATEGORY_ICONS: Record<string, LucideIcon> = {
-    flexibilidad: Waves,
-    fortalecimiento: Dumbbell,
-    resistencia: HeartPulse,
-    movilidad: Activity,
-    musicalidad: Ear,
+    'movilidad-general': PersonStanding,
+    'movilidad-superior': Hand,
+    'movilidad-inferior': Footprints,
+    'fuerza-core': Shield,
+    'fuerza-superior': BicepsFlexed,
+    'fuerza-inferior': Dumbbell,
 };
 
 /** Ícono de una habilidad (el genérico si no tiene o no se reconoce). */
@@ -107,7 +119,17 @@ export function skillIcon(name: string | null | undefined): LucideIcon {
     return (name && SKILL_ICONS[name]) || Target;
 }
 
-/** Ícono de una categoría de reto suelto. */
-export function categoryIcon(category: string | null | undefined): LucideIcon {
-    return (category && CATEGORY_ICONS[category]) || Target;
+/**
+ * Ícono de un grupo de Entrenar: el elegido en el editor (`icon`) o, si no
+ * tiene, el de su categoría.
+ */
+export function categoryIcon(
+    category: string | null | undefined,
+    icon?: string | null,
+): LucideIcon {
+    return (
+        (icon && SKILL_ICONS[icon]) ||
+        (category && CATEGORY_ICONS[category]) ||
+        Target
+    );
 }

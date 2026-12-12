@@ -18,6 +18,7 @@ export type Celebration =
           title: string;
           days: number;
           category: string | null;
+          icon?: string | null;
           habilidad: SkillRef | null;
           /** Esta semana completó las que pide el reto secreto: se revela. */
           secret: boolean;

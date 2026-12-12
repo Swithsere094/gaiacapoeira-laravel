@@ -1,4 +1,10 @@
-import { ClipboardCheck, Network, Target, Users } from 'lucide-react';
+import {
+    ClipboardCheck,
+    Network,
+    PencilRuler,
+    Target,
+    Users,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PageTabs } from '@/components/page-tabs';
 import { useAuth } from '@/hooks/use-auth';
@@ -35,6 +41,12 @@ const TABS: {
         label: 'Personas',
         icon: Users,
         needs: ['retos.revisar'],
+    },
+    {
+        href: '/retos/editor',
+        label: 'Editor',
+        icon: PencilRuler,
+        needs: ['retos.editar'],
     },
 ];
 

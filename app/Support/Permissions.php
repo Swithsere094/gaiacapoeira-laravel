@@ -39,6 +39,9 @@ final class Permissions
     /** Revisiones y Personas (nunca sobre el árbol propio, salvo el admin). */
     public const RETOS_REVISAR = 'retos.revisar';
 
+    /** Editor de Entrenar: ejercicios, sesiones y grupos. */
+    public const RETOS_EDITAR = 'retos.editar';
+
     /** Encuentros (batizados…): crear, publicar e inscripciones y pagos. */
     public const ENCUENTROS_GESTIONAR = 'encuentros.gestionar';
 
@@ -52,6 +55,7 @@ final class Permissions
         self::RETOS_ENTRENAR,
         self::RETOS_ARBOL,
         self::RETOS_REVISAR,
+        self::RETOS_EDITAR,
         self::ENCUENTROS_GESTIONAR,
     ];
 }

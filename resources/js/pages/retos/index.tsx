@@ -16,7 +16,7 @@ import { shortDate } from '@/lib/calendar';
 import type { Celebration, TreeProgress } from '@/lib/celebraciones';
 import { categoryIcon, skillIcon } from '@/lib/icons';
 import {
-    CATEGORY_LABELS,
+    categoryLabel,
     MEDAL_STYLE,
     TREE_LABELS,
     formatMinutes,
@@ -167,7 +167,7 @@ export default function RetosPage({
                 <section>
                     <SectionTitle
                         icon={Dumbbell}
-                        subtitle="Flexibilidad, fuerza, resistencia y más. Cada reto da su medalla."
+                        subtitle="Movilidad y fortalecimiento. Cada día te toca una sesión distinta y cada reto da su medalla."
                     >
                         Entrenar
                     </SectionTitle>
@@ -179,18 +179,21 @@ export default function RetosPage({
                             >
                                 <div>
                                     <IconBadge
-                                        icon={categoryIcon(reto.category)}
+                                        icon={categoryIcon(
+                                            reto.category,
+                                            reto.icon,
+                                        )}
                                         className="mb-3"
                                     />
                                     <p className="text-xs font-medium tracking-wide text-primary uppercase">
-                                        {CATEGORY_LABELS[reto.category ?? ''] ??
-                                            'Entrenar'}
+                                        {categoryLabel(reto.category)}
                                     </p>
                                     <h3 className="mt-1 font-serif text-lg font-semibold text-foreground">
                                         {reto.title}
                                     </h3>
                                     <p className="text-sm text-muted-foreground">
-                                        {formatMinutes(reto.minutes)} por día
+                                        Unos {formatMinutes(reto.minutes)} por
+                                        día · una sesión distinta cada día
                                     </p>
                                     {reto.description && (
                                         <p className="mt-1 text-sm text-muted-foreground">

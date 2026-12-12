@@ -6,12 +6,14 @@ use App\Models\Entrenamiento;
 use App\Models\Habilidad;
 use App\Models\Reto;
 use App\Models\RetoSemana;
+use App\Models\RetoSesion;
 use App\Support\ArbolView;
 use App\Support\Celebraciones;
 use App\Support\Progreso;
 use App\Support\RetosAcceso;
 use App\Support\RetosDemo;
 use App\Support\RetosView;
+use App\Support\SesionDelDia;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -69,7 +71,10 @@ class RetoController extends Controller
                 ];
             });
 
-        $sueltos = ! RetosAcceso::entrenar($user) ? null : Reto::where('kind', Reto::SUELTO)->orderBy('sort_order')->get()
+        $sueltos = ! RetosAcceso::entrenar($user) ? null : Reto::with('sesiones')->where('kind', Reto::SUELTO)
+            // Archivados y grupos sin sesiones publicadas no se ofrecen.
+            ->whereNull('archived_at')->whereHas('sesiones')
+            ->orderBy('sort_order')->get()
             ->map(fn (Reto $r) => [
                 ...RetosView::reto($r, $medals),
                 'blocked' => $progreso->cannotStartWeek($r),
@@ -106,6 +111,10 @@ class RetoController extends Controller
 
         if ($reason = $progreso->cannotStartWeek($reto)) {
             return back()->with('error', $reason);
+        }
+
+        if ($reto->kind === Reto::SUELTO && ($reto->archived_at || ! $reto->sesiones()->exists())) {
+            return back()->with('error', 'Este reto ya no está disponible.');
         }
 
         RetoSemana::create([
@@ -145,9 +154,20 @@ class RetoController extends Controller
 
         $reto->loadMissing('habilidad');
         $session = $this->sessionInProgress($request, $reto);
+        $sesion = $session->sesion ?? $this->sesionDelDia($request, $progreso, $reto);
+
+        if ($reto->kind === Reto::SUELTO && ! $sesion) {
+            return redirect('/retos')->with('error', 'Este reto todavía no tiene sesiones.');
+        }
 
         return Inertia::render('retos/entrenar', [
-            'reto' => [...RetosView::reto($reto, $progreso->medals()), 'steps' => $reto->steps],
+            'reto' => [
+                ...RetosView::reto($reto, $progreso->medals()),
+                ...($sesion ? ['minutes' => (int) round($sesion->totalSeconds() / 60)] : []),
+                'steps' => $sesion->steps ?? $reto->steps,
+            ],
+            // En Entrenar, la sesión del día (el resto del pool no viaja).
+            'sesion' => $sesion ? ['title' => $sesion->title, 'description' => $sesion->description] : null,
             'semana' => $semana ? RetosView::activeWeek($semana, $progreso->today) : null,
             'session' => $session ? [
                 'id' => $session->id,
@@ -171,12 +191,19 @@ class RetoController extends Controller
         }
 
         if (! $this->sessionInProgress($request, $reto)) {
-            $total = $reto->totalSeconds();
+            $sesion = $this->sesionDelDia($request, $progreso, $reto);
+
+            if ($reto->kind === Reto::SUELTO && ! $sesion) {
+                return redirect('/retos')->with('error', 'Este reto todavía no tiene sesiones.');
+            }
+
+            $total = $sesion?->totalSeconds() ?? $reto->totalSeconds();
 
             Entrenamiento::create([
                 'user_id' => $request->user()->id,
                 'reto_id' => $reto->id,
                 'reto_semana_id' => $semana?->id,
+                'reto_sesion_id' => $sesion?->id,
                 'duration_seconds' => RetosDemo::fast($request) ? (int) ceil($total / RetosDemo::FAST_FACTOR) : $total,
                 'started_at' => now(),
             ]);
@@ -226,6 +253,14 @@ class RetoController extends Controller
     private function authorizeReto(Request $request, ?Reto $reto): void
     {
         abort_unless($reto && RetosAcceso::allows($request->user(), $reto), 403);
+    }
+
+    /** En Entrenar, la sesión del pool que toca hoy; en los demás retos, null. */
+    private function sesionDelDia(Request $request, Progreso $progreso, Reto $reto): ?RetoSesion
+    {
+        return $reto->kind === Reto::SUELTO
+            ? SesionDelDia::para($request->user()->id, $reto, $progreso->today)
+            : null;
     }
 
     private function weekFor(Progreso $progreso, Reto $reto): ?RetoSemana

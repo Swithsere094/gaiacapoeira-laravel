@@ -83,7 +83,7 @@ class RetosPermisosTest extends TestCase
 
         $this->get('/retos')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('retos/index')
-            ->has('sueltos', 5)
+            ->has('sueltos', 6)
             // Nada del árbol viaja al navegador.
             ->where('frontier', null)
             ->where('progress', null)
@@ -126,7 +126,7 @@ class RetosPermisosTest extends TestCase
         $this->get('/retos')->assertInertia(fn (Assert $page) => $page->has('active', 1));
 
         $this->get('/perfil')->assertInertia(fn (Assert $page) => $page
-            ->has('medallas', 5)
+            ->has('medallas', 6)
             ->where('medallas.0.group', 'sueltos'));
     }
 
@@ -259,6 +259,7 @@ class RetosPermisosTest extends TestCase
         $reto = $this->suelto();
         $this->post("/retos/{$reto->id}/semana");
         $this->post("/retos/{$reto->id}/entrenar");
-        $this->assertSame($reto->totalSeconds(), Entrenamiento::firstOrFail()->duration_seconds);
+        $entrenamiento = Entrenamiento::with('sesion')->firstOrFail();
+        $this->assertSame($entrenamiento->sesion?->totalSeconds(), $entrenamiento->duration_seconds);
     }
 }

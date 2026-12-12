@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils';
 
 /** Ícono de un reto: el de su habilidad o, si es suelto, el de su categoría. */
 export function retoIcon(
-    reto: Pick<RetoResumen, 'habilidad' | 'category'>,
+    reto: Pick<RetoResumen, 'habilidad' | 'category' | 'icon'>,
 ): LucideIcon {
     return reto.habilidad
         ? skillIcon(reto.habilidad.icon)
-        : categoryIcon(reto.category);
+        : categoryIcon(reto.category, reto.icon);
 }
 
 /** El ícono en un círculo dorado, para las tarjetas de retos. */

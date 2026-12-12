@@ -93,7 +93,7 @@ export function MedalShowcase({ medallas }: { medallas: Medalla[] }) {
                                 const medal = best(m);
                                 const icon = m.habilidad
                                     ? skillIcon(m.icon)
-                                    : categoryIcon(m.category);
+                                    : categoryIcon(m.category, m.icon);
 
                                 return (
                                     <li

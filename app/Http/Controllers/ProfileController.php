@@ -45,6 +45,8 @@ class ProfileController extends Controller
         return array_values(Reto::with('habilidad')
             ->whereIn('kind', array_values(array_intersect([Reto::PRACTICA, Reto::SUELTO], RetosAcceso::kinds($request->user()))))
             ->get()
+            // Un grupo archivado solo se muestra si ganó medallas en él.
+            ->reject(fn (Reto $r) => $r->archived_at && ! isset($medals[$r->id]))
             ->sortBy(fn (Reto $r) => [
                 $r->habilidad ? array_search($r->habilidad->tree, Habilidad::TREES, true) : 99,
                 $r->habilidad->sort_order ?? $r->sort_order,
@@ -54,7 +56,7 @@ class ProfileController extends Controller
                 'title' => $r->title,
                 'group' => $r->habilidad->tree ?? 'sueltos',
                 'habilidad' => $r->habilidad?->name,
-                'icon' => $r->habilidad?->icon,
+                'icon' => $r->habilidad->icon ?? $r->icon,
                 'category' => $r->category,
                 ...($medals[$r->id] ?? $none),
             ])

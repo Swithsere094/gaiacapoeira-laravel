@@ -75,7 +75,7 @@ class RetosFlowTest extends TestCase
             ->component('retos/index')
             ->has('active', 0)
             ->has('frontier', 2)
-            ->has('sueltos', 5)
+            ->has('sueltos', 6)
             ->where('frontier.0.name', 'Ginga')
             ->where('frontier.0.blocked', null)
             ->where('demo', ['today' => '2026-11-02', 'offset' => 0, 'fast' => false]));
@@ -262,14 +262,14 @@ class RetosFlowTest extends TestCase
         $this->assertSame('plata', $props['finished'][0]['medal']);
         $this->assertSame(['oro' => 0, 'plata' => 1, 'bronce' => 0], $props['frontier'][0]['reto']['medals']);
 
-        // Vitrina: todos los retos semanales (36 de práctica + 5 sueltos),
+        // Vitrina: todos los retos semanales (36 de práctica + 6 de Entrenar),
         // Ginga primero (orden del árbol) con su plata, el resto por ganar.
         $vitrina = $this->props('/perfil')['medallas'];
-        $this->assertCount(41, $vitrina);
+        $this->assertCount(42, $vitrina);
         $this->assertSame([$reto->id, 'movimiento', 'Ginga', 'footprints', 1], [
             $vitrina[0]['id'], $vitrina[0]['group'], $vitrina[0]['habilidad'], $vitrina[0]['icon'], $vitrina[0]['plata'],
         ]);
-        $this->assertSame('sueltos', $vitrina[40]['group']);
+        $this->assertSame('sueltos', $vitrina[41]['group']);
         $this->assertSame(1, array_sum(array_map(fn (array $m) => $m['oro'] + $m['plata'] + $m['bronce'], $vitrina)));
     }
 

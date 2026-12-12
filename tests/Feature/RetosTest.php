@@ -77,11 +77,13 @@ class RetosTest extends TestCase
 
     // ── Contenido provisorio ────────────────────────────────────────
 
-    public function test_la_migracion_carga_los_dos_arboles_y_los_retos_sueltos(): void
+    public function test_la_migracion_carga_los_dos_arboles_y_los_grupos_de_entrenar(): void
     {
         $this->assertSame(20, Habilidad::where('tree', Habilidad::MOVIMIENTO)->count());
         $this->assertSame(16, Habilidad::where('tree', Habilidad::MUSICALIDAD)->count());
-        $this->assertSame(5, Reto::where('kind', Reto::SUELTO)->whereNull('habilidad_id')->count());
+        $grupos = Reto::with('sesiones')->where('kind', Reto::SUELTO)->whereNull('habilidad_id')->orderBy('sort_order')->get();
+        $this->assertSame(Reto::CATEGORIES, $grupos->pluck('category')->all());
+        $this->assertTrue($grupos->every(fn (Reto $r) => $r->sesiones->count() === 5 && $r->steps === []));
 
         foreach (Habilidad::with('retos')->get() as $habilidad) {
             $this->assertSame([Reto::PRACTICA, Reto::SECRETO], $habilidad->retos->pluck('kind')->all(), $habilidad->slug);

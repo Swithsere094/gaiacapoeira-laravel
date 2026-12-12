@@ -81,6 +81,7 @@ final class Celebraciones
                 'title' => $week->reto->title,
                 'days' => $week->daysDone(),
                 'category' => $week->reto->category,
+                'icon' => $week->reto->icon,
                 'habilidad' => $h ? self::skill($h) : null,
                 'secret' => $secret,
             ];

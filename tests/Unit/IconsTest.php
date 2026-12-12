@@ -45,6 +45,18 @@ class IconsTest extends TestCase
         $this->assertEqualsCanonicalizing(Reto::CATEGORIES, $this->keysOf('CATEGORY_ICONS'));
     }
 
+    public function test_los_iconos_de_los_grupos_de_entrenar_existen_en_el_navegador(): void
+    {
+        $migration = require dirname(__DIR__, 2).'/database/migrations/2026_12_12_000003_add_icon_and_archived_to_retos.php';
+        $known = $this->keysOf('SKILL_ICONS');
+
+        $this->assertEqualsCanonicalizing(Reto::CATEGORIES, array_keys($migration::ICONS));
+
+        foreach ($migration::ICONS as $category => $icon) {
+            $this->assertContains($icon, $known, "Ícono «{$icon}» de {$category}");
+        }
+    }
+
     public function test_cada_habilidad_del_contenido_provisorio_tiene_icono(): void
     {
         $data = require dirname(__DIR__, 2).'/database/data/arbol-provisional.php';

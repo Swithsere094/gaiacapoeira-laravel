@@ -16,12 +16,21 @@ export interface Paso {
     title: string;
     detail: string;
     seconds: number;
+    /** Demostración animada (nombre en lib/demos/library.ts). */
+    demo?: string | null;
+    /** Opciones del ejercicio (solo Entrenar). */
+    easier?: string | null;
+    harder?: string | null;
+    /** Video de YouTube o Vimeo del ejercicio (solo Entrenar). */
+    video_url?: string | null;
 }
 
 export interface RetoResumen {
     id: string;
     kind: 'practica' | 'secreto' | 'suelto';
     category: string | null;
+    /** Ícono elegido para el grupo de Entrenar (lib/icons.ts). */
+    icon?: string | null;
     title: string;
     description: string | null;
     minutes: number;
@@ -46,6 +55,8 @@ export interface SemanaActiva {
     trained_today: boolean;
     /** La medalla que tendría si la semana terminara hoy. */
     medal_so_far: Medal | null;
+    /** En Entrenar, la sesión que toca hoy (el resto del pool no viaja). */
+    sesion_hoy: { title: string; minutes: number } | null;
 }
 
 export interface SemanaTerminada {
@@ -104,13 +115,17 @@ export const TREE_LABELS: Record<Tree, string> = {
     musicalidad: 'Musicalidad',
 };
 
-export const CATEGORY_LABELS: Record<string, string> = {
-    flexibilidad: 'Flexibilidad',
-    fortalecimiento: 'Fortalecimiento',
-    resistencia: 'Resistencia',
+/** Tipos de grupo de Entrenar (la categoría empieza con el tipo). */
+export const GROUP_TYPES: Record<string, string> = {
     movilidad: 'Movilidad',
-    musicalidad: 'Musicalidad',
+    fuerza: 'Fortalecimiento',
+    otro: 'Entrenar',
 };
+
+/** "Movilidad", "Fortalecimiento" o "Entrenar", según la categoría del grupo. */
+export function categoryLabel(category: string | null | undefined): string {
+    return GROUP_TYPES[(category ?? '').split('-')[0]] ?? 'Entrenar';
+}
 
 /** Los 7 días de una semana de reto. */
 export function weekDates(startsOn: string): string[] {

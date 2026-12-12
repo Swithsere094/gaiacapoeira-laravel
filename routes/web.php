@@ -6,6 +6,9 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ArbolController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ContabilidadController;
+use App\Http\Controllers\Editor\EjercicioController;
+use App\Http\Controllers\Editor\GrupoController;
+use App\Http\Controllers\Editor\SesionController;
 use App\Http\Controllers\EncuentroController;
 use App\Http\Controllers\EncuentroFotoController;
 use App\Http\Controllers\EncuentroPublicoController;
@@ -231,7 +234,34 @@ Route::middleware('auth')->group(function () {
             Route::delete('personas/{user}/habilidades/{habilidad}', [PersonaController::class, 'unmark'])->whereUuid(['user', 'habilidad']);
         });
 
+        // Editor de Entrenar.
+        Route::middleware('can:'.Permissions::RETOS_EDITAR)->prefix('editor')->group(function () {
+            Route::get('/', [GrupoController::class, 'index'])->name('retos.editor');
+            Route::post('grupos', [GrupoController::class, 'store']);
+            Route::get('grupos/{reto}', [GrupoController::class, 'show'])->whereUuid('reto');
+            Route::put('grupos/{reto}', [GrupoController::class, 'update'])->whereUuid('reto');
+            Route::delete('grupos/{reto}', [GrupoController::class, 'destroy'])->whereUuid('reto');
+            Route::post('grupos/{reto}/archivar', [GrupoController::class, 'archive'])->whereUuid('reto');
+            Route::post('grupos/{reto}/restaurar', [GrupoController::class, 'restore'])->whereUuid('reto');
+            Route::post('grupos/{reto}/mover', [GrupoController::class, 'move'])->whereUuid('reto');
+            Route::post('grupos/{reto}/sesiones', [SesionController::class, 'store'])->whereUuid('reto');
+
+            Route::get('sesiones/{sesion}', [SesionController::class, 'edit'])->whereUuid('sesion');
+            Route::put('sesiones/{sesion}', [SesionController::class, 'update'])->whereUuid('sesion');
+            Route::delete('sesiones/{sesion}', [SesionController::class, 'destroy'])->whereUuid('sesion');
+            Route::post('sesiones/{sesion}/estado', [SesionController::class, 'status'])->whereUuid('sesion');
+            Route::post('sesiones/{sesion}/duplicar', [SesionController::class, 'duplicate'])->whereUuid('sesion');
+            Route::post('sesiones/{sesion}/mover', [SesionController::class, 'move'])->whereUuid('sesion');
+            Route::get('sesiones/{sesion}/probar', [SesionController::class, 'preview'])->whereUuid('sesion');
+
+            Route::get('ejercicios', [EjercicioController::class, 'index'])->name('retos.editor.ejercicios');
+            Route::post('ejercicios', [EjercicioController::class, 'store']);
+            Route::put('ejercicios/{ejercicio}', [EjercicioController::class, 'update'])->whereUuid('ejercicio');
+            Route::delete('ejercicios/{ejercicio}', [EjercicioController::class, 'destroy'])->whereUuid('ejercicio');
+        });
+
         // Controles de prueba (día simulado, cronómetro rápido, reinicio): solo admins.
+
         Route::middleware('admin')->prefix('demo')->group(function () {
             Route::post('dia-siguiente', [RetoDemoController::class, 'nextDay']);
             Route::post('hoy', [RetoDemoController::class, 'backToToday']);

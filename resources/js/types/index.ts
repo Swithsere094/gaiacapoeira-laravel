@@ -23,6 +23,7 @@ export type Permission =
     | 'retos.entrenar'
     | 'retos.arbol'
     | 'retos.revisar'
+    | 'retos.editar'
     | 'encuentros.gestionar';
 
 export interface Auth {
